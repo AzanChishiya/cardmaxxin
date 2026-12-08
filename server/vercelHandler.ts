@@ -1,6 +1,6 @@
 import type { IncomingMessage, ServerResponse } from "node:http";
-import { handleApi } from "../server/app.js";
-import { databaseFromEnv, hasDatabase } from "../server/pg.js";
+import { handleApi } from "./app.js";
+import { databaseFromEnv, hasDatabase } from "./pg.js";
 
 export const config = { maxDuration: 30 };
 
@@ -56,7 +56,7 @@ async function writeResponse(res: ServerResponse, response: Response): Promise<v
   res.end(payload);
 }
 
-export async function handler(req: IncomingMessage, res: ServerResponse): Promise<void> {
+export async function vercelHandler(req: IncomingMessage, res: ServerResponse): Promise<void> {
   if (!hasDatabase()) {
     res.statusCode = 503;
     res.setHeader("Content-Type", "application/json; charset=utf-8");
@@ -86,4 +86,4 @@ export async function handler(req: IncomingMessage, res: ServerResponse): Promis
   }
 }
 
-export default handler;
+export default vercelHandler;

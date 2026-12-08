@@ -1,4 +1,4 @@
-import { handler, config } from "./_handler.js";
+import { vercelHandler as handler, config } from "../server/vercelHandler.js";
 
 export default handler;
 export { config };
