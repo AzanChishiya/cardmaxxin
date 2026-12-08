@@ -11,6 +11,7 @@ export default function RoomsPage() {
   const [mode, setMode] = useState<"create" | "join">(params.code ? "join" : "create");
   const [code, setCode] = useState((params.code ?? "").toUpperCase());
   const [gameId, setGameId] = useState<GameId>("teenpatti");
+  const [variant, setVariant] = useState<string>("classic");
   const [seats, setSeats] = useState(5);
   const [difficulty, setDifficulty] = useState<Difficulty>("normal");
   const [busy, setBusy] = useState(false);
@@ -23,7 +24,7 @@ export default function RoomsPage() {
     setError(null);
     try {
       const snapshot = await api<MatchSnapshot>("/api/rooms", {
-        body: { gameId, seats, variant: meta.variants[0].id, difficulty },
+        body: { gameId, seats, variant, difficulty },
       });
       navigate(`/rooms/${snapshot.id}`);
     } catch (err) {
@@ -82,7 +83,7 @@ export default function RoomsPage() {
                   key={game.id}
                   type="button"
                   className={`pick ${gameId === game.id ? "active" : ""}`}
-                  onClick={() => setGameId(game.id)}
+                  onClick={() => { setGameId(game.id); setVariant(game.variants[0].id); }}
                   aria-pressed={gameId === game.id}
                 >
                   <b>{game.name}</b>
@@ -90,6 +91,26 @@ export default function RoomsPage() {
                 </button>
               ))}
             </div>
+
+            {meta.variants.length > 1 ? (
+              <>
+                <p className="eyebrow">Variant</p>
+                <div className="gamepick">
+                  {meta.variants.map((v) => (
+                    <button
+                      key={v.id}
+                      type="button"
+                      className={`pick ${variant === v.id ? "active" : ""}`}
+                      onClick={() => setVariant(v.id)}
+                      aria-pressed={variant === v.id}
+                    >
+                      <b>{v.name}</b>
+                      <small>{v.note}</small>
+                    </button>
+                  ))}
+                </div>
+              </>
+            ) : null}
 
             <p className="eyebrow">Table size</p>
             <div className="segmented" role="group" aria-label="Table size">
