@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
+import { FriendsPanel } from "../components/FriendsPanel";
 import { Button, ErrorNote, Panel, TextInput } from "../components/ui";
 import { CATALOG, DECK_THEMES, type DeckTheme } from "../games/catalog";
 import { BAND_LABEL, TIERS } from "../lib/elo";
@@ -154,6 +155,8 @@ export default function ProfilePage() {
           </div>
           <p className="muted small">Deck variants change card stock, suits and chip contrast everywhere.</p>
         </Panel>
+
+        <FriendsPanel signedIn />
 
         <Panel className="accountpanel">
           <p className="eyebrow">Account</p>

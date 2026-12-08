@@ -6,6 +6,8 @@ import { gameMeta } from "../games/catalog";
 import type { GameAction } from "../games/types";
 import { DIFFICULTY_LABEL } from "../games/types";
 import { GameSurface } from "./GameSurface";
+import { AddFriendButton } from "./AddFriendButton";
+import { RoomChat } from "./RoomChat";
 import { Button, Spinner, Tag } from "./ui";
 
 /** Fast while bots move, slow while waiting on people, stopped once settled. */
@@ -201,6 +203,9 @@ export function ServerTable({ matchId }: { matchId: string }) {
                       {player?.userId === profile?.user.id ? " (you)" : ""}
                     </span>
                     <span className="muted small">{player ? (seat === 0 ? "host" : "ready") : "waiting"}</span>
+                    {player && !player.bot && player.userId && player.userId !== profile?.user.id ? (
+                      <AddFriendButton userId={player.userId} />
+                    ) : null}
                   </li>
                 );
               })}
@@ -213,6 +218,8 @@ export function ServerTable({ matchId }: { matchId: string }) {
               <p className="muted">Waiting for the host to deal…</p>
             )}
           </section>
+
+          <RoomChat matchId={matchId} />
         </div>
       </div>
     );
@@ -263,6 +270,10 @@ export function ServerTable({ matchId }: { matchId: string }) {
       {error ? <p className="error">{error}</p> : null}
 
       <GameSurface view={view} names={names} busy={busy} onAction={act} />
+
+      <div className="table-chat">
+        <RoomChat matchId={matchId} />
+      </div>
 
       {view.over ? (
         <div className="panel results">

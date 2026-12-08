@@ -118,3 +118,28 @@ export interface LeaderboardEntry {
 export interface MatchActionBody {
   action: GameAction;
 }
+
+export interface ChatMessage {
+  id: string;
+  userId: string;
+  name: string;
+  text: string;
+  at: number;
+}
+
+export interface ChatPayload {
+  messages: ChatMessage[];
+}
+
+export interface FriendEntry {
+  id: string;
+  name: string;
+  rating: number;
+  label: string;
+}
+
+export interface FriendsPayload {
+  friends: FriendEntry[];
+  incoming: FriendEntry[];
+  outgoing: FriendEntry[];
+}

@@ -545,6 +545,92 @@ async function createMatch(
   return loadMatch(ctx.env, id);
 }
 
+/* --------------------------------------------------------------- chat/friends */
+
+const COMMUNITY_SCHEMA = [
+  `CREATE TABLE IF NOT EXISTS chat_messages (
+    id TEXT PRIMARY KEY,
+    match_id TEXT NOT NULL,
+    user_id TEXT NOT NULL,
+    name TEXT NOT NULL,
+    text TEXT NOT NULL,
+    created_at BIGINT NOT NULL
+  )`,
+  `CREATE INDEX IF NOT EXISTS idx_chat_match ON chat_messages(match_id, created_at)`,
+  `CREATE TABLE IF NOT EXISTS friendships (
+    pair_low TEXT NOT NULL,
+    pair_high TEXT NOT NULL,
+    status TEXT NOT NULL,
+    requested_by TEXT NOT NULL,
+    created_at BIGINT NOT NULL,
+    PRIMARY KEY (pair_low, pair_high)
+  )`,
+  `CREATE INDEX IF NOT EXISTS idx_friendships_high ON friendships(pair_high)`,
+];
+
+const schemaReady = new WeakMap<object, Promise<void>>();
+
+/** Creates the chat and friendship tables once per worker instance. */
+function ensureCommunitySchema(env: ApiEnv): Promise<void> {
+  const key = env.DB as unknown as object;
+  let pending = schemaReady.get(key);
+  if (!pending) {
+    pending = (async () => {
+      for (const sql of COMMUNITY_SCHEMA) await env.DB.prepare(sql).run();
+    })();
+    pending.catch(() => schemaReady.delete(key));
+    schemaReady.set(key, pending);
+  }
+  return pending;
+}
+
+function cleanChat(value: unknown): string {
+  const text = String(value ?? "")
+    .replace(/[\u0000-\u001f\u007f]/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+  if (!text) throw new HttpError(400, "Type a message first.");
+  if (text.length > 240) throw new HttpError(400, "Keep messages under 240 characters.");
+  return text;
+}
+
+function nickname(value: unknown): string {
+  const name = String(value ?? "").trim();
+  if (!name) throw new HttpError(400, "Enter a name.");
+  if (name.length > 16) throw new HttpError(400, "Names stop at 16 characters.");
+  return name.toLowerCase();
+}
+
+interface FriendRow {
+  id: string;
+  name: string;
+  rating: number | string;
+  status: string;
+  requested_by: string;
+}
+
+function friendEntry(row: FriendRow) {
+  const rating = numeric(row.rating);
+  return { id: row.id, name: row.name, rating, label: rankFromRating(rating).label };
+}
+
+async function pairRow(env: ApiEnv, low: string, high: string) {
+  return env.DB.prepare("SELECT * FROM friendships WHERE pair_low = ? AND pair_high = ?")
+    .bind(low, high)
+    .first<{ pair_low: string; pair_high: string; status: string; requested_by: string }>();
+}
+
+function pairOf(a: string, b: string): [string, string] {
+  return a < b ? [a, b] : [b, a];
+}
+
+function requireSeat(match: MatchRow, userId: string): void {
+  const players = JSON.parse(match.players) as MatchPlayer[];
+  if (!players.some((p) => p.userId === userId)) {
+    throw new HttpError(403, "You are not seated at this table.");
+  }
+}
+
 /* ------------------------------------------------------------------- routes */
 
 async function handleRoute(ctx: Ctx, request: Request): Promise<Response> {
@@ -854,6 +940,139 @@ async function handleRoute(ctx: Ctx, request: Request): Promise<Response> {
       .bind(JSON.stringify(remaining), Date.now(), match.id)
       .run();
     return json({ ok: true, closed: false });
+  }
+
+  if (parts[1] === "matches" && parts[3] === "chat" && parts.length === 4) {
+    const match = await loadMatch(env, parts[2]);
+    requireSeat(match, user.id);
+    await ensureCommunitySchema(env);
+
+    if (method === "GET") {
+      const after = numeric(url.searchParams.get("after"), 0);
+      const rows =
+        after > 0
+          ? await env.DB.prepare(
+              "SELECT id, user_id, name, text, created_at FROM chat_messages WHERE match_id = ? AND created_at > ? ORDER BY created_at ASC LIMIT 100",
+            )
+              .bind(match.id, after)
+              .all<{ id: string; user_id: string; name: string; text: string; created_at: number | string }>()
+          : await env.DB.prepare(
+              "SELECT id, user_id, name, text, created_at FROM chat_messages WHERE match_id = ? ORDER BY created_at DESC LIMIT 60",
+            )
+              .bind(match.id)
+              .all<{ id: string; user_id: string; name: string; text: string; created_at: number | string }>();
+      const list = (rows.results ?? []).slice();
+      if (after <= 0) list.reverse();
+      return json({
+        messages: list.map((row) => ({
+          id: row.id,
+          userId: row.user_id,
+          name: row.name,
+          text: row.text,
+          at: numeric(row.created_at),
+        })),
+      });
+    }
+
+    if (method === "POST") {
+      const body = await readBody(request);
+      const text = cleanChat(body.text);
+      const message = { id: `msg_${crypto.randomUUID()}`, userId: user.id, name: user.name, text, at: Date.now() };
+      await env.DB.prepare(
+        "INSERT INTO chat_messages (id, match_id, user_id, name, text, created_at) VALUES (?, ?, ?, ?, ?, ?)",
+      )
+        .bind(message.id, match.id, user.id, user.name, text, message.at)
+        .run();
+      return json({ message });
+    }
+  }
+
+  if (parts[1] === "friends" && parts.length === 2 && method === "GET") {
+    await ensureCommunitySchema(env);
+    const rows = await env.DB.prepare(
+      `SELECT u.id AS id, u.name AS name, u.rating AS rating, f.status AS status, f.requested_by AS requested_by
+       FROM friendships f
+       JOIN users u ON u.id = CASE WHEN f.pair_low = ? THEN f.pair_high ELSE f.pair_low END
+       WHERE f.pair_low = ? OR f.pair_high = ?`,
+    )
+      .bind(user.id, user.id, user.id)
+      .all<FriendRow>();
+    const friends: FriendRow[] = [];
+    const incoming: FriendRow[] = [];
+    const outgoing: FriendRow[] = [];
+    for (const row of rows.results ?? []) {
+      if (row.status === "accepted") friends.push(row);
+      else if (row.requested_by === user.id) outgoing.push(row);
+      else incoming.push(row);
+    }
+    return json({
+      friends: friends.map(friendEntry),
+      incoming: incoming.map(friendEntry),
+      outgoing: outgoing.map(friendEntry),
+    });
+  }
+
+  if (parts[1] === "friends" && parts[2] === "request" && method === "POST") {
+    await ensureCommunitySchema(env);
+    const body = await readBody(request);
+    let target: UserRow | null = null;
+    if (body.userId) {
+      target = await env.DB.prepare("SELECT * FROM users WHERE id = ?")
+        .bind(String(body.userId))
+        .first<UserRow>();
+    } else if (body.name) {
+      target = await env.DB.prepare("SELECT * FROM users WHERE LOWER(name) = ? ORDER BY created_at ASC LIMIT 1")
+        .bind(nickname(body.name))
+        .first<UserRow>();
+    }
+    if (!target) throw new HttpError(404, "No player with that name.");
+    if (target.id === user.id) throw new HttpError(400, "You cannot add yourself.");
+
+    const [low, high] = pairOf(user.id, target.id);
+    const existing = await pairRow(env, low, high);
+    if (existing) {
+      if (existing.status === "accepted") throw new HttpError(409, "You are already friends.");
+      if (existing.requested_by === user.id) return json({ ok: true, status: "pending" });
+      await env.DB.prepare("UPDATE friendships SET status = 'accepted' WHERE pair_low = ? AND pair_high = ?")
+        .bind(low, high)
+        .run();
+      return json({ ok: true, status: "accepted" });
+    }
+
+    await env.DB.prepare(
+      "INSERT INTO friendships (pair_low, pair_high, status, requested_by, created_at) VALUES (?, ?, 'pending', ?, ?)",
+    )
+      .bind(low, high, user.id, Date.now())
+      .run();
+    return json({ ok: true, status: "pending" });
+  }
+
+  if (parts[1] === "friends" && parts[2] === "accept" && method === "POST") {
+    await ensureCommunitySchema(env);
+    const body = await readBody(request);
+    const other = String(body.userId ?? "");
+    if (!other) throw new HttpError(400, "Missing player.");
+    const [low, high] = pairOf(user.id, other);
+    const existing = await pairRow(env, low, high);
+    if (!existing) throw new HttpError(404, "No request from that player.");
+    if (existing.status === "accepted") return json({ ok: true, status: "accepted" });
+    if (existing.requested_by === user.id) throw new HttpError(400, "That request is yours to wait on.");
+    await env.DB.prepare("UPDATE friendships SET status = 'accepted' WHERE pair_low = ? AND pair_high = ?")
+      .bind(low, high)
+      .run();
+    return json({ ok: true, status: "accepted" });
+  }
+
+  if (parts[1] === "friends" && parts[2] === "remove" && method === "POST") {
+    await ensureCommunitySchema(env);
+    const body = await readBody(request);
+    const other = String(body.userId ?? "");
+    if (!other) throw new HttpError(400, "Missing player.");
+    const [low, high] = pairOf(user.id, other);
+    await env.DB.prepare("DELETE FROM friendships WHERE pair_low = ? AND pair_high = ?")
+      .bind(low, high)
+      .run();
+    return json({ ok: true });
   }
 
   throw new HttpError(404, "Unknown endpoint.");

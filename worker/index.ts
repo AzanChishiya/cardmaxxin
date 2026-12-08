@@ -75,7 +75,29 @@ CREATE TABLE IF NOT EXISTS auth_attempts (
   ts INTEGER NOT NULL
 );
 
-CREATE INDEX IF NOT EXISTS idx_attempts_ip ON auth_attempts(ip, ts);`;
+CREATE INDEX IF NOT EXISTS idx_attempts_ip ON auth_attempts(ip, ts);
+
+CREATE TABLE IF NOT EXISTS chat_messages (
+  id TEXT PRIMARY KEY,
+  match_id TEXT NOT NULL,
+  user_id TEXT NOT NULL,
+  name TEXT NOT NULL,
+  text TEXT NOT NULL,
+  created_at INTEGER NOT NULL
+);
+
+CREATE INDEX IF NOT EXISTS idx_chat_match ON chat_messages(match_id, created_at);
+
+CREATE TABLE IF NOT EXISTS friendships (
+  pair_low TEXT NOT NULL,
+  pair_high TEXT NOT NULL,
+  status TEXT NOT NULL,
+  requested_by TEXT NOT NULL,
+  created_at INTEGER NOT NULL,
+  PRIMARY KEY (pair_low, pair_high)
+);
+
+CREATE INDEX IF NOT EXISTS idx_friendships_high ON friendships(pair_high);`;
 
 let migrated: Promise<void> | null = null;
 
