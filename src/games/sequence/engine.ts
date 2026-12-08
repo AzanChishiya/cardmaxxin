@@ -1,7 +1,7 @@
-import { clone, makeDeck, rankLabel, rng, shuffle, SUIT_GLYPH, type Card } from "../../lib/cards";
-import { renderLog } from "../../lib/format";
-import type { Engine, GameAction, GameView } from "../types";
-import { BOARD, BOARD_CELLS, boardCode, isWildCell, windowsThrough } from "./board";
+import { clone, makeDeck, rankLabel, rng, shuffle, SUIT_GLYPH, type Card } from "../../lib/cards.js";
+import { renderLog } from "../../lib/format.js";
+import type { Engine, GameAction, GameView } from "../types.js";
+import { BOARD, BOARD_CELLS, boardCode, isWildCell, windowsThrough } from "./board.js";
 
 interface SequenceState {
   seats: number;

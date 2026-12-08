@@ -1,4 +1,4 @@
-import type { GameId } from "./types";
+import type { GameId } from "./types.js";
 
 export interface VariantMeta {
   id: string;

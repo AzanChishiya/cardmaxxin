@@ -1,5 +1,5 @@
 import pg from "pg";
-import type { Database, DbResult, DbStatement } from "./db";
+import type { Database, DbResult, DbStatement } from "./db.js";
 
 interface PgQueryResult {
   rows: Record<string, unknown>[];

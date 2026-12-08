@@ -1,9 +1,9 @@
-import type { GameId, Engine } from "./types";
-import { unoEngine } from "./uno/engine";
-import { bluffEngine } from "./bluff/engine";
-import { teenPattiEngine } from "./teenpatti/engine";
-import { trumpsEngine } from "./trumps/engine";
-import { sequenceEngine } from "./sequence/engine";
+import type { GameId, Engine } from "./types.js";
+import { unoEngine } from "./uno/engine.js";
+import { bluffEngine } from "./bluff/engine.js";
+import { teenPattiEngine } from "./teenpatti/engine.js";
+import { trumpsEngine } from "./trumps/engine.js";
+import { sequenceEngine } from "./sequence/engine.js";
 
 export const ENGINES: Record<GameId, Engine> = {
   uno: unoEngine,

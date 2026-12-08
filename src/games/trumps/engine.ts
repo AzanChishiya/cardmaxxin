@@ -1,6 +1,6 @@
-import { clone, makeDeck, rankLabel, shuffle, rng, SUIT_GLYPH, type Card, type Suit } from "../../lib/cards";
-import { renderLog } from "../../lib/format";
-import type { Engine, GameAction, GameView } from "../types";
+import { clone, makeDeck, rankLabel, shuffle, rng, SUIT_GLYPH, type Card, type Suit } from "../../lib/cards.js";
+import { renderLog } from "../../lib/format.js";
+import type { Engine, GameAction, GameView } from "../types.js";
 
 interface TrickPlay {
   seat: number;

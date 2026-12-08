@@ -1,7 +1,7 @@
-import { clone, makeDeck, rankLabel, rng, shuffle, SUIT_GLYPH, type Card } from "../../lib/cards";
-import { renderLog } from "../../lib/format";
-import type { Engine, GameAction, GameView } from "../types";
-import { compareHands, TP_CATEGORY, evaluateTeenPatti } from "./eval";
+import { clone, makeDeck, rankLabel, rng, shuffle, SUIT_GLYPH, type Card } from "../../lib/cards.js";
+import { renderLog } from "../../lib/format.js";
+import type { Engine, GameAction, GameView } from "../types.js";
+import { compareHands, TP_CATEGORY, evaluateTeenPatti } from "./eval.js";
 
 interface TeenPattiState {
   seats: number;

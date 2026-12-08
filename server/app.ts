@@ -1,14 +1,14 @@
-import { CATALOG, isDeckTheme } from "../src/games/catalog";
-import { engineFor, isGameId } from "../src/games/registry";
-import type { Difficulty, GameAction, GameId } from "../src/games/types";
+import { CATALOG, isDeckTheme } from "../src/games/catalog.js";
+import { engineFor, isGameId } from "../src/games/registry.js";
+import type { Difficulty, GameAction, GameId } from "../src/games/types.js";
 import {
   botDifficultyFor,
   eloDelta,
   opponentRatingFor,
   placementScore,
   rankFromRating,
-} from "../src/lib/elo";
-import type { ApiEnv, Database, MatchPlayer, MatchRow, UserRow } from "./db";
+} from "../src/lib/elo.js";
+import type { ApiEnv, Database, MatchPlayer, MatchRow, UserRow } from "./db.js";
 
 const SESSION_COOKIE = "cmx_session";
 const PROFILE_COOKIE = "cmx_profile";

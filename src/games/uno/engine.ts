@@ -1,6 +1,6 @@
-import { clone, rng, shuffle } from "../../lib/cards";
-import { renderLog } from "../../lib/format";
-import type { Engine, GameAction, GameView } from "../types";
+import { clone, rng, shuffle } from "../../lib/cards.js";
+import { renderLog } from "../../lib/format.js";
+import type { Engine, GameAction, GameView } from "../types.js";
 
 export type UnoColor = "r" | "g" | "b" | "y" | "w";
 export interface UnoCard {

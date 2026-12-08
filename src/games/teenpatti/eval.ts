@@ -1,4 +1,4 @@
-import type { Card } from "../../lib/cards";
+import type { Card } from "../../lib/cards.js";
 
 /** Lexicographic strength: [category, tiebreak...]. Higher wins. */
 export function evaluateTeenPatti(cards: Card[]): number[] {

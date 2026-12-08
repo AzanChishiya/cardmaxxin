@@ -1,6 +1,6 @@
 import type { IncomingMessage, ServerResponse } from "node:http";
-import { handleApi } from "../server/app";
-import { databaseFromEnv, hasDatabase } from "../server/pg";
+import { handleApi } from "../server/app.js";
+import { databaseFromEnv, hasDatabase } from "../server/pg.js";
 
 export const config = { maxDuration: 30 };
 

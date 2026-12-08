@@ -1,4 +1,4 @@
-import { rng, shuffle, SUITS, type Card } from "../../lib/cards";
+import { rng, shuffle, SUITS, type Card } from "../../lib/cards.js";
 
 export const BOARD_SIZE = 10;
 export const BOARD_CELLS = BOARD_SIZE * BOARD_SIZE;

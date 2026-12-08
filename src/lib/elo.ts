@@ -1,4 +1,4 @@
-import type { Difficulty } from "../games/types";
+import type { Difficulty } from "../games/types.js";
 
 export const TIERS = [
   "Iron",
