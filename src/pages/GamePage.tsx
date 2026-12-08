@@ -72,7 +72,7 @@ export default function GamePage() {
               label="Table size"
               value={seats}
               onChange={setSeats}
-              options={[4, 5, 6, 7].map((value) => ({ value, label: `${value} seats` }))}
+              options={[2, 3, 4, 5, 6, 7].map((value) => ({ value, label: `${value} seats` }))}
             />
             <p className="hint">
               You plus {seats - 1} bots. The table never seats more than seven.

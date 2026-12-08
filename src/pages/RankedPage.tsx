@@ -114,7 +114,7 @@ export default function RankedPage() {
             label="Table size"
             value={seats}
             onChange={setSeats}
-            options={[4, 5, 6, 7].map((value) => ({ value, label: `${value} seats` }))}
+            options={[2, 3, 4, 5, 6, 7].map((value) => ({ value, label: `${value} seats` }))}
           />
           <p className="muted small">
             {seats - 1} {DIFFICULTY_LABEL[difficulty].toLowerCase()} bots will sit with you at a {seats}-seat {meta.name}{" "}

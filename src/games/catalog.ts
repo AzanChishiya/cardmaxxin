@@ -20,7 +20,7 @@ export const CATALOG: GameMeta[] = [
   {
     id: "uno",
     name: "UNO",
-    players: "4–7 seats",
+    players: "2–7 seats",
     tagline: "Colour, chaos, control.",
     blurb:
       "Six house rule sets, from clean classic to Show 'em No Mercy. Count the colours, stack the pain, hold the wild.",
@@ -37,7 +37,7 @@ export const CATALOG: GameMeta[] = [
   {
     id: "teenpatti",
     name: "Teen Patti",
-    players: "4–7 seats",
+    players: "2–7 seats",
     tagline: "Three cards. No mercy.",
     blurb:
       "Blind or seen, chaal or raise, pack before the show. Bots price every bet with Monte Carlo equity and read your aggression.",
@@ -47,7 +47,7 @@ export const CATALOG: GameMeta[] = [
   {
     id: "bluff",
     name: "Bluff",
-    players: "4–7 seats",
+    players: "2–7 seats",
     tagline: "Say it with a straight face.",
     blurb:
       "Claim the rank, drop the cards face down, dare the table to doubt you. Bots run hypergeometric bluff detection on every claim.",
@@ -57,7 +57,7 @@ export const CATALOG: GameMeta[] = [
   {
     id: "trumps",
     name: "Trumps",
-    players: "4–7 seats",
+    players: "2–7 seats",
     tagline: "Count the suit, own the trick.",
     blurb:
       "Six tricks, one trump suit, perfect information after the cut. Expert bots run double-dummy rollouts on sampled hands.",
@@ -67,7 +67,7 @@ export const CATALOG: GameMeta[] = [
   {
     id: "sequence",
     name: "Sequence",
-    players: "4–7 seats",
+    players: "2–7 seats",
     tagline: "Five in a line, then another.",
     blurb:
       "The 10×10 board, wild jacks and dead cards. Bots score every window on the board and block your fourth chip.",

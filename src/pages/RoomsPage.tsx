@@ -56,7 +56,7 @@ export default function RoomsPage() {
           </p>
         </div>
         <div className="playhead-tags">
-          <span className="tag neutral">4–7 seats</span>
+          <span className="tag neutral">2–7 seats</span>
           <span className="tag gold">Friends + bots</span>
         </div>
       </header>
@@ -93,7 +93,7 @@ export default function RoomsPage() {
 
             <p className="eyebrow">Table size</p>
             <div className="segmented" role="group" aria-label="Table size">
-              {[4, 5, 6, 7].map((value) => (
+              {[2, 3, 4, 5, 6, 7].map((value) => (
                 <button
                   key={value}
                   type="button"
